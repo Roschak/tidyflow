@@ -32,10 +32,10 @@ TestResults/
 *.db-wal
 *.sqlite
 *.sqlite3
-storage/
-temp/
-exports/
-app_data/
+/storage/
+/temp/
+/exports/
+/app_data/
 
 ## OS Files
 .DS_Store
