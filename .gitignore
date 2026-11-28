@@ -1,0 +1,42 @@
+## Build and Output
+bin/
+obj/
+out/
+dist/
+TestResults/
+
+## Visual Studio & Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## VS Code
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/settings.json
+
+## Database & Local Storage
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+storage/
+temp/
+exports/
+app_data/
+
+## OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+## Secrets & Local Configurations
+appsettings.Development.json
+appsettings.Local.json
+*.local.json
+*.env

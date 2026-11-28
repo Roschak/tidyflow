@@ -1,0 +1,6 @@
+@TidyFlow.Api_HostAddress = http://localhost:5237
+
+GET {{TidyFlow.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

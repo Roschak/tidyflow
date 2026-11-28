@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TidyFlow.Api/TidyFlow.Api.csproj" />
+    <Project Path="src/TidyFlow.Application/TidyFlow.Application.csproj" />
+    <Project Path="src/TidyFlow.Contracts/TidyFlow.Contracts.csproj" />
+    <Project Path="src/TidyFlow.Domain/TidyFlow.Domain.csproj" />
+    <Project Path="src/TidyFlow.Infrastructure/TidyFlow.Infrastructure.csproj" />
+    <Project Path="src/TidyFlow.Web/TidyFlow.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TidyFlow.IntegrationTests/TidyFlow.IntegrationTests.csproj" />
+    <Project Path="tests/TidyFlow.SecurityTests/TidyFlow.SecurityTests.csproj" />
+    <Project Path="tests/TidyFlow.UnitTests/TidyFlow.UnitTests.csproj" />
+  </Folder>
+</Solution>
