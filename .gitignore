@@ -48,3 +48,8 @@ desktop.ini
 appsettings.Development.json
 appsettings.Local.json
 *.local.json
+
+## Archives & Temporary Docs
+*.zip
+TidyFlow_PRD_Workflow_Concept_v1.1/
+
