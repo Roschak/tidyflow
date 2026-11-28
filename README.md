@@ -3,6 +3,7 @@
 > Turn messy ZIP archives into organized, searchable, reviewable, and exportable workspaces—with a safe, explicit cleanup workflow after successful exports.
 
 [![Vercel Ready](https://img.shields.io/badge/Vercel-Compatible-black?logo=vercel)](https://vercel.com)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FRoschak%2Ftidyflow&env=DATABASE_URL,DIRECT_DATABASE_URL,STORAGE_PROVIDER,AI_PROVIDER,AI_API_KEY,REDIS_URL,AUTH_SECRET&project-name=tidyflow&repository-name=tidyflow)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-blue?logo=typescript)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-38B2AC?logo=tailwind-css)](https://tailwindcss.com)
@@ -75,6 +76,26 @@ npm run typecheck
 # Build for production
 npm run build
 ```
+
+---
+
+## ⚡ Direct Deployment on Vercel
+
+You can deploy TidyFlow to Vercel in just a few clicks:
+
+1. **One-Click Deploy:** Click the **Deploy with Vercel** button above or import your repository directly at [vercel.com/new](https://vercel.com/new).
+2. **Configure Environment Variables:**
+   - `DATABASE_URL`: Connection string from [Neon](https://neon.tech) or [Supabase](https://supabase.com).
+   - `DIRECT_DATABASE_URL`: Direct non-pooled connection string (optional, for migrations).
+   - `STORAGE_PROVIDER`: `memory` (for instant zero-config testing) or `r2` (Cloudflare R2 for production).
+   - `AI_PROVIDER`: `mock` (built-in rule-based classifier) or `gemini` / `openai`.
+   - `AUTH_SECRET`: Random 32+ character string.
+3. **Database Migration:**
+   Push your database schema once using:
+   ```bash
+   npx prisma db push
+   ```
+   or run `npm run db:deploy`.
 
 ---
 

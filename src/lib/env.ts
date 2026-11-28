@@ -22,24 +22,29 @@ const envSchema = z.object({
   MAX_TEXT_EXTRACTION_BYTES: z.coerce.number().default(1048576), // 1MB
 });
 
+const emptyToUndefined = (val: string | undefined) =>
+  typeof val === "string" && val.trim() === "" ? undefined : val;
+
 export const env = envSchema.parse({
-  DATABASE_URL: process.env.DATABASE_URL,
-  DIRECT_DATABASE_URL: process.env.DIRECT_DATABASE_URL,
-  NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
-  STORAGE_PROVIDER: process.env.STORAGE_PROVIDER,
-  R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID,
-  R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID,
-  R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,
-  R2_BUCKET_NAME: process.env.R2_BUCKET_NAME,
-  R2_PUBLIC_DOMAIN: process.env.R2_PUBLIC_DOMAIN,
-  AI_PROVIDER: process.env.AI_PROVIDER,
-  AI_API_KEY: process.env.AI_API_KEY,
-  AI_MODEL: process.env.AI_MODEL,
-  REDIS_URL: process.env.REDIS_URL,
-  AUTH_SECRET: process.env.AUTH_SECRET,
-  MAX_UPLOAD_SIZE_BYTES: process.env.MAX_UPLOAD_SIZE_BYTES,
-  MAX_DECOMPRESSED_SIZE_BYTES: process.env.MAX_DECOMPRESSED_SIZE_BYTES,
-  MAX_FILE_COUNT: process.env.MAX_FILE_COUNT,
-  MAX_COMPRESSION_RATIO: process.env.MAX_COMPRESSION_RATIO,
-  MAX_TEXT_EXTRACTION_BYTES: process.env.MAX_TEXT_EXTRACTION_BYTES,
+  DATABASE_URL: emptyToUndefined(process.env.DATABASE_URL),
+  DIRECT_DATABASE_URL: emptyToUndefined(process.env.DIRECT_DATABASE_URL),
+  NEXT_PUBLIC_APP_URL:
+    emptyToUndefined(process.env.NEXT_PUBLIC_APP_URL) ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined),
+  STORAGE_PROVIDER: emptyToUndefined(process.env.STORAGE_PROVIDER),
+  R2_ACCOUNT_ID: emptyToUndefined(process.env.R2_ACCOUNT_ID),
+  R2_ACCESS_KEY_ID: emptyToUndefined(process.env.R2_ACCESS_KEY_ID),
+  R2_SECRET_ACCESS_KEY: emptyToUndefined(process.env.R2_SECRET_ACCESS_KEY),
+  R2_BUCKET_NAME: emptyToUndefined(process.env.R2_BUCKET_NAME),
+  R2_PUBLIC_DOMAIN: emptyToUndefined(process.env.R2_PUBLIC_DOMAIN),
+  AI_PROVIDER: emptyToUndefined(process.env.AI_PROVIDER),
+  AI_API_KEY: emptyToUndefined(process.env.AI_API_KEY),
+  AI_MODEL: emptyToUndefined(process.env.AI_MODEL),
+  REDIS_URL: emptyToUndefined(process.env.REDIS_URL),
+  AUTH_SECRET: emptyToUndefined(process.env.AUTH_SECRET),
+  MAX_UPLOAD_SIZE_BYTES: emptyToUndefined(process.env.MAX_UPLOAD_SIZE_BYTES),
+  MAX_DECOMPRESSED_SIZE_BYTES: emptyToUndefined(process.env.MAX_DECOMPRESSED_SIZE_BYTES),
+  MAX_FILE_COUNT: emptyToUndefined(process.env.MAX_FILE_COUNT),
+  MAX_COMPRESSION_RATIO: emptyToUndefined(process.env.MAX_COMPRESSION_RATIO),
+  MAX_TEXT_EXTRACTION_BYTES: emptyToUndefined(process.env.MAX_TEXT_EXTRACTION_BYTES),
 });

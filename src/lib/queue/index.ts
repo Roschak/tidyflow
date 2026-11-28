@@ -8,7 +8,14 @@ export class BullMQQueueService implements IQueueService {
   private connection: IORedis;
 
   constructor() {
-    this.connection = new IORedis(env.REDIS_URL, { maxRetriesPerRequest: null });
+    this.connection = new IORedis(env.REDIS_URL, {
+      maxRetriesPerRequest: null,
+      lazyConnect: true,
+      enableOfflineQueue: false,
+    });
+    this.connection.on("error", (err) => {
+      console.warn("[BullMQ] Redis connection issue:", err.message);
+    });
     this.queue = new Queue("tidyflow-jobs", { connection: this.connection });
   }
 
