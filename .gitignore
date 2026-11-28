@@ -1,8 +1,15 @@
-## Build and Output
+## Node.js & Next.js
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+## .NET Build and Output
 bin/
 obj/
-out/
-dist/
 TestResults/
 
 ## Visual Studio & Rider
@@ -36,7 +43,8 @@ Thumbs.db
 desktop.ini
 
 ## Secrets & Local Configurations
+.env
+.env*.local
 appsettings.Development.json
 appsettings.Local.json
 *.local.json
-*.env

@@ -1,50 +1,86 @@
-# TidyFlow
+# TidyFlow — AI-Powered File Intelligence & Workspace Organizer
 
 > Turn messy ZIP archives into organized, searchable, reviewable, and exportable workspaces—with a safe, explicit cleanup workflow after successful exports.
 
-## Overview
-TidyFlow is an AI-assisted file organization tool built on .NET 10 LTS and Blazor that helps users turn mixed ZIP archives into searchable, categorized, and exportable workspaces. It analyzes file metadata and supported document content, proposes categories and tags, gives users control to review the results, and creates clean ZIP exports. A deliberate post-export lifecycle lets users keep, archive, or clean up exported working copies while preserving original archives by default.
+[![Vercel Ready](https://img.shields.io/badge/Vercel-Compatible-black?logo=vercel)](https://vercel.com)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-blue?logo=typescript)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-38B2AC?logo=tailwind-css)](https://tailwindcss.com)
+[![Prisma ORM](https://img.shields.io/badge/Prisma-PostgreSQL-2D3748?logo=prisma)](https://prisma.io)
 
-## Highlights
-- **AI-assisted file classification**: Context-bounded extraction and category recommendations.
-- **Reviewable categories and tags**: User maintains full control; AI never destructively classifies.
-- **Searchable file library**: Search by filename, tags, category, and bounded extracted text.
-- **Custom export configurations**: Custom root folder and ZIP names with exact preview.
-- **Post-export lifecycle**: Keep, archive, or confirm cleanup of working copies while retaining original source archives.
-- **Safety-first architecture**: Zip-slip prevention, quota enforcement, private storage outside web root, and zero execution of archive contents.
+---
 
-## Project Structure
-```text
-TidyFlow/
-├── src/
-│   ├── TidyFlow.Web/               # Blazor Web UI
-│   ├── TidyFlow.Api/               # ASP.NET Core REST API
-│   ├── TidyFlow.Application/       # Use cases, interfaces, business logic
-│   ├── TidyFlow.Domain/            # Entities, enums, value objects
-│   ├── TidyFlow.Infrastructure/    # Persistence (EF Core/SQLite), Storage, AI, Extraction
-│   └── TidyFlow.Contracts/         # DTOs, request/response models
-├── tests/
-│   ├── TidyFlow.UnitTests/         # Domain & application unit tests
-│   ├── TidyFlow.IntegrationTests/  # API & database integration tests
-│   └── TidyFlow.SecurityTests/     # Zip-slip, traversal, and archive boundary tests
-├── docs/                           # PRD and architecture documentation
-├── scripts/                        # Automation and helper scripts
-├── TidyFlow.slnx                   # Solution file (.NET 10)
-└── README.md
+## 🌟 Overview
+
+TidyFlow is a production-grade file intelligence platform designed for individuals and teams with mixed project archives, downloads, and cluttered storage. Users upload a messy ZIP archive, TidyFlow inventories and extracts supported document text safely, recommends categories and tags with AI confidence scores, provides an interactive review and search experience, and packages selected collections into clean ZIP downloads.
+
+A core, first-class feature of TidyFlow is its **Post-Export Lifecycle Management**: users can choose to **Keep** files in their active workspace, **Mark Downloaded & Archive** (hides them from active views while preserving recoverability), or **Confirm Cleanup of Working Copies** (safely reclaiming storage for exact manifest items while preserving the original uploaded ZIP by default).
+
+---
+
+## 🏗️ Architecture & Tech Stack
+
+- **Frontend:** Next.js 15 (App Router), React 19, TypeScript strict mode, Tailwind CSS, Lucide icons.
+- **Backend & APIs:** Next.js Route Handlers with Zod request validation.
+- **Database:** PostgreSQL (Neon / Supabase compatible) with Prisma ORM.
+- **Object Storage:** Cloudflare R2 / S3 abstraction with presigned direct-to-storage upload URLs (bypassing serverless upload limits) and an in-memory/mock provider for offline testing.
+- **Background Worker:** Standalone worker powered by Redis + BullMQ (deployable on Railway / Render) ensuring long-running ZIP processing never blocks Vercel functions.
+- **AI Classification:** Provider-independent AI abstraction (`AIProvider`) with schema validation, prompt-injection defenses (untrusted data containment), and offline rule-based heuristic mock classifier.
+- **Security:** Zip-Slip path traversal prevention, decompression bomb quotas, and zero execution of archive contents.
+- **Testing:** Vitest test suites (unit, integration, and security tests).
+
+---
+
+## 🚀 Quick Start
+
+### 1. Prerequisites
+- Node.js 18+ (tested on Node v26)
+- npm or pnpm
+
+### 2. Installation
+```bash
+git clone <repo-url>
+cd tidyflow
+npm install
 ```
 
-## Getting Started
-
-### Prerequisites
-- .NET 10.0 SDK
-
-### Build & Run Tests
-```powershell
-dotnet build
-dotnet test
+### 3. Setup Environment
+```bash
+cp .env.example .env
+```
+Generate Prisma client:
+```bash
+npm run db:generate
 ```
 
-## Documentation
-- Product Requirements Document: [docs/PRD_TidyFlow.md](docs/PRD_TidyFlow.md)
-- Workflow and CLI Guidelines: [docs/WORKFLOW_AND_CLI.md](docs/WORKFLOW_AND_CLI.md)
-- Implementation Plan: [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)
+### 4. Run Development Server
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### 5. Run Background Worker (Optional for live queue processing)
+```bash
+npm run worker
+```
+
+### 6. Run Test Suites & Typecheck
+```bash
+# Run Vitest test suites (Unit, Integration, Security)
+npm test
+
+# Run TypeScript strict checks
+npm run typecheck
+
+# Build for production
+npm run build
+```
+
+---
+
+## 📖 Documentation
+- [docs/STACK_MIGRATION_AUDIT.md](docs/STACK_MIGRATION_AUDIT.md): Stack audit report.
+- [docs/STACK_MIGRATION_PLAN.md](docs/STACK_MIGRATION_PLAN.md): Technical migration plan.
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): Complete Vercel, Neon, Cloudflare R2, and Railway deployment guide.
+- [docs/PRD_TidyFlow.md](docs/PRD_TidyFlow.md): Full product specification.
+- [docs/WORKFLOW_AND_CLI.md](docs/WORKFLOW_AND_CLI.md): Workflow diagrams and CLI instructions.

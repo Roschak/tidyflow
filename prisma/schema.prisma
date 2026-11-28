@@ -1,0 +1,304 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum WorkspaceStatus {
+  ACTIVE
+  ARCHIVED
+  DELETED
+}
+
+enum ProcessingStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum FileItemStatus {
+  DISCOVERED
+  EXTRACTED
+  CLASSIFIED
+  ERROR
+}
+
+enum LifecycleState {
+  ACTIVE
+  ARCHIVED
+  REMOVED_FROM_ACTIVE_WORKSPACE
+}
+
+enum ExportLifecycleState {
+  NOT_EXPORTED
+  EXPORT_GENERATED
+  DOWNLOAD_INITIATED
+  USER_CONFIRMED_DOWNLOADED
+  ARCHIVED
+  CLEANUP_PENDING
+  REMOVED_FROM_ACTIVE_WORKSPACE
+  CLEANUP_FAILED
+}
+
+enum ExportType {
+  CATEGORY
+  CATEGORY_WITH_SUBCATEGORIES
+  SELECTED_FILES
+  WORKSPACE
+  COLLECTION
+}
+
+enum JobType {
+  ARCHIVE_INTAKE
+  TEXT_EXTRACTION
+  AI_CLASSIFICATION
+  EXPORT_GENERATION
+  CLEANUP_WORKING_COPIES
+}
+
+model Workspace {
+  id          String          @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  status      WorkspaceStatus @default(ACTIVE)
+
+  sourceArchives  SourceArchive[]
+  fileItems       FileItem[]
+  categories      Category[]
+  collections     Collection[]
+  processingJobs  ProcessingJob[]
+  exportJobs      ExportJob[]
+  cleanupAudits   CleanupAudit[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model SourceArchive {
+  id               String           @id @default(uuid())
+  workspaceId      String
+  originalName     String
+  fileSize         BigInt
+  fileHash         String
+  uploadedAt       DateTime         @default(now())
+  processingStatus ProcessingStatus @default(PENDING)
+  storagePath      String
+  retentionState   String           @default("RETAINED")
+
+  workspace Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  fileItems FileItem[]
+
+  @@index([workspaceId])
+  @@index([fileHash])
+}
+
+model FileItem {
+  id                          String         @id @default(uuid())
+  workspaceId                 String
+  sourceArchiveId             String?
+  originalPath                String
+  originalName                String
+  extension                   String
+  mimeType                    String
+  size                        BigInt
+  contentHash                 String
+  extractedTextStorageRef     String?
+  status                      FileItemStatus @default(DISCOVERED)
+  createdAt                   DateTime       @default(now())
+  lifecycleState              LifecycleState @default(ACTIVE)
+  archivedAt                  DateTime?
+  removedAt                   DateTime?
+
+  workspace     Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  sourceArchive SourceArchive?      @relation(fields: [sourceArchiveId], references: [id], onDelete: SetNull)
+  classifications FileClassification[]
+  fileTags      FileTag[]
+  collectionItems CollectionItem[]
+  exportManifestItems ExportManifestItem[]
+
+  @@index([workspaceId, lifecycleState])
+  @@index([contentHash])
+  @@index([originalName])
+}
+
+model Category {
+  id               String   @id @default(uuid())
+  workspaceId      String?
+  name             String
+  slug             String
+  description      String?
+  color            String?  @default("#3B82F6")
+  isSystemCategory Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  workspace       Workspace?           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  classifications FileClassification[]
+
+  @@unique([workspaceId, slug])
+  @@index([workspaceId])
+  @@index([slug])
+}
+
+model FileClassification {
+  id                    String    @id @default(uuid())
+  fileItemId            String
+  categoryId            String
+  confidenceScore       Float
+  aiReason              String?
+  summary               String?
+  reviewed              Boolean   @default(false)
+  reviewedAt            DateTime?
+  classificationVersion Int       @default(1)
+
+  fileItem FileItem @relation(fields: [fileItemId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([fileItemId])
+  @@index([categoryId])
+  @@index([reviewed])
+}
+
+model Tag {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  fileTags  FileTag[]
+}
+
+model FileTag {
+  fileItemId String
+  tagId      String
+
+  fileItem FileItem @relation(fields: [fileItemId], references: [id], onDelete: Cascade)
+  tag      Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([fileItemId, tagId])
+  @@index([tagId])
+}
+
+model Collection {
+  id          String   @id @default(uuid())
+  workspaceId String
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+
+  workspace Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  items     CollectionItem[]
+
+  @@index([workspaceId])
+}
+
+model CollectionItem {
+  collectionId String
+  fileItemId   String
+  addedAt      DateTime @default(now())
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  fileItem   FileItem   @relation(fields: [fileItemId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, fileItemId])
+}
+
+model ProcessingJob {
+  id           String           @id @default(uuid())
+  workspaceId  String
+  type         JobType
+  status       ProcessingStatus @default(PENDING)
+  progress     Int              @default(0)
+  errorMessage String?
+  startedAt    DateTime?
+  completedAt  DateTime?
+  retryCount   Int              @default(0)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, status])
+  @@index([type])
+}
+
+model ExportJob {
+  id             String           @id @default(uuid())
+  workspaceId    String
+  name           String
+  exportType     ExportType
+  status         ProcessingStatus @default(PENDING)
+  outputFilePath String?
+  createdAt      DateTime         @default(now())
+  completedAt    DateTime?
+  manifestVersion Int             @default(1)
+
+  workspace     Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  manifestItems ExportManifestItem[]
+  lifecycle     ExportLifecycle?
+  cleanupAudits CleanupAudit[]
+
+  @@index([workspaceId])
+}
+
+model ExportManifestItem {
+  id                 String   @id @default(uuid())
+  exportJobId        String
+  fileItemId         String
+  relativeExportPath String
+  contentHash        String
+  fileSize           BigInt
+  includedAt         DateTime @default(now())
+
+  exportJob ExportJob @relation(fields: [exportJobId], references: [id], onDelete: Cascade)
+  fileItem  FileItem  @relation(fields: [fileItemId], references: [id], onDelete: Restrict)
+
+  @@index([exportJobId])
+  @@index([fileItemId])
+}
+
+model ExportLifecycle {
+  id                 String               @id @default(uuid())
+  exportJobId        String               @unique
+  state              ExportLifecycleState @default(NOT_EXPORTED)
+  downloadInitiatedAt DateTime?
+  userConfirmedAt    DateTime?
+  cleanupRequestedAt DateTime?
+  cleanupCompletedAt DateTime?
+  cleanupResult      String?
+  userAction         String?
+
+  exportJob ExportJob @relation(fields: [exportJobId], references: [id], onDelete: Cascade)
+}
+
+model CleanupAudit {
+  id           String   @id @default(uuid())
+  workspaceId  String
+  exportJobId  String
+  action       String
+  itemCount    Int
+  result       String
+  createdAt    DateTime @default(now())
+  errorSummary String?
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  exportJob ExportJob @relation(fields: [exportJobId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([exportJobId])
+}
+
+model StorageReference {
+  id          String   @id @default(uuid())
+  logicalKey  String   @unique
+  storageArea String
+  path        String
+  hash        String
+  size        BigInt
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now())
+
+  @@index([logicalKey])
+  @@index([storageArea])
+}
